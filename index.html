@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2e1c12; --paper:#f1e4cc; --paper2:#e2cfa8; --wood:#6b2f17; --wood2:#8a4524; --gold:#d9b46a; --dark:#1d1610;
+  --serif:"Cormorant Garamond","Noto Serif KR",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--dark);color:var(--paper);font-family:var(--serif);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* ---------- entrance ---------- */
+#entrance{position:fixed;inset:0;display:grid;place-items:center;transition:opacity .8s,visibility .8s;
+  background:radial-gradient(ellipse at 50% 40%,#5a4026 0%,#2b2016 60%,#17110b 100%)}
+#entrance.gone{opacity:0;visibility:hidden}
+.hero{position:relative;width:min(88vw,1100px);aspect-ratio:3/2;overflow:hidden;
+  background:var(--hero-img,linear-gradient(160deg,#6d5535,#3a2b1b 55%,#27190f));
+  background-size:cover;background-position:center;box-shadow:0 30px 80px #000a}
+.hero::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,#0000 0 58px,#0003 58px 62px),
+             repeating-linear-gradient(0deg,#0000 0 110px,#0004 110px 116px);opacity:.5}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#f2cf8a55,#0000 55%),linear-gradient(#0000 40%,#1d130a99)}
+.hero-text{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.hero h1{font-weight:500;font-size:clamp(28px,5vw,58px);letter-spacing:.08em;text-shadow:0 2px 18px #000a}
+.hero svg{width:44px;height:44px;stroke:var(--gold);fill:none;stroke-width:1.5;filter:drop-shadow(0 0 10px #f2cf8a)}
+#open{background:none;border:1px solid #f1e4cc88;padding:10px 26px;letter-spacing:.3em;font-size:13px;transition:.3s}
+#open:hover{background:#f1e4cc22;border-color:var(--gold)}
+.dust i{position:absolute;width:3px;height:3px;border-radius:50%;background:#f6dca0;opacity:.0;animation:float 9s infinite linear;z-index:1}
+@keyframes float{0%{transform:translateY(40px);opacity:0}20%{opacity:.7}100%{transform:translateY(-300px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.dust i{animation:none}}
+
+/* ---------- shelf ---------- */
+#shelf{position:fixed;inset:0;display:grid;grid-template-rows:56px 1fr auto;opacity:0;visibility:hidden;transition:opacity .8s .2s,visibility .8s .2s;
+  background:linear-gradient(#e9d7b4,#d6bd8c)}
+#shelf.on{opacity:1;visibility:visible}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:var(--ink);
+  background:linear-gradient(#f7ecd6,#e8d5ab);border-bottom:1px solid #8a5a2f66}
+.bar h2{font-weight:600;letter-spacing:.2em;font-size:clamp(15px,2vw,20px)}
+.bar button,.bar span{font-size:11px;letter-spacing:.14em}
+.bar button{background:none;border:1px solid #6b4a2a88;padding:6px 12px;color:var(--ink)}
+.stage{position:relative;overflow:hidden;perspective:1400px;touch-action:pan-y;user-select:none;
+  background:
+   linear-gradient(90deg,#0006,#0000 12%,#0000 88%,#0006),
+   repeating-linear-gradient(90deg,#7a3a1c 0 140px,#6b2f17 140px 142px),
+   linear-gradient(#8a4524,#5a2610)}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(#0000,#2b0f05cc 40%,#4a2010);pointer-events:none}
+.book{position:absolute;left:50%;bottom:70px;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s;border:0;background:none;padding:0}
+.cover,.spine{position:absolute;left:0;bottom:0;transition:opacity .45s}
+.cover{width:100%;height:100%;border-radius:3px 8px 8px 3px;overflow:hidden;
+  background:var(--c1);box-shadow:-6px 6px 0 #0004,0 18px 40px #000a,inset 4px 0 8px #0006}
+.cover .art{position:absolute;inset:0;background-size:cover;background-position:center}
+.cover .no{position:absolute;top:12px;right:14px;font-size:12px;letter-spacing:.14em;color:#3b2616}
+.cover .kind{position:absolute;top:12px;left:14px;font-size:11px;letter-spacing:.14em;color:#3b2616}
+.cover .ttl{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:clamp(20px,2.6vw,28px);font-weight:600;color:#fff8e8;text-shadow:0 2px 10px #000c}
+.cover.blank{background:linear-gradient(150deg,var(--c1),var(--c2))}
+.cover.blank::before{content:"";position:absolute;inset:14px;border:1px solid #f1e4cc66}
+.spine{width:100%;height:100%;background:linear-gradient(90deg,#0005,#0000 18%,#fff1 50%,#0000 80%,#0005),var(--c1);
+  border-radius:4px 4px 0 0;box-shadow:0 0 12px #0008}
+.spine b{position:absolute;top:18px;left:50%;transform:translateX(-50%);color:var(--gold);font-weight:500;font-size:14px}
+.spine em{position:absolute;top:56px;left:50%;transform:translateX(-50%);writing-mode:vertical-rl;font-style:normal;font-size:15px;letter-spacing:.12em;color:#e8d3a8aa;max-height:62%;overflow:hidden}
+.spine small{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:12px;color:#e8d3a8aa}
+.book.active .spine{opacity:0}.book:not(.active) .cover{opacity:0}
+.arrow{position:absolute;top:50%;z-index:5;background:none;border:0;font-size:34px;color:#f1e4cc;text-shadow:0 2px 8px #000;padding:12px}
+.arrow.l{left:6px}.arrow.r{right:6px}.arrow:disabled{opacity:.2;cursor:default}
+.foot{padding:12px 16px 16px;text-align:center;color:var(--ink);background:linear-gradient(#f4e6c8,#e8d5ab);border-top:1px solid #8a5a2f66}
+.foot .name{font-size:19px;font-weight:600}
+.foot .meta{font-size:11px;letter-spacing:.14em;margin-top:2px;display:flex;gap:16px;justify-content:center}
+#view{margin-top:8px;background:none;border:1px solid #6b4a2a88;padding:6px 22px;color:var(--ink);font-size:12px;letter-spacing:.14em}
+
+/* ---------- detail ---------- */
+#detail{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;opacity:0;visibility:hidden;transition:.35s;z-index:9}
+#detail.on{opacity:1;visibility:visible}
+.sheet{width:min(860px,100%);max-height:92vh;overflow:auto;display:grid;grid-template-columns:minmax(180px,300px) 1fr;gap:24px;padding:24px;
+  background:var(--paper);color:var(--ink);border:1px solid #8a5a2f;box-shadow:0 30px 80px #000}
+.sheet .pic{aspect-ratio:3/4;border-radius:4px;background-size:cover;background-position:center;background:linear-gradient(150deg,var(--c1),var(--c2))}
+.sheet h3{font-size:28px;font-weight:600}
+.sheet .sub{font-size:13px;letter-spacing:.14em;margin:2px 0 14px}
+.sheet pre{white-space:pre-wrap;font-family:var(--serif);font-size:15px;line-height:1.7;background:#fff6;padding:12px;border:1px solid #8a5a2f55;max-height:42vh;overflow:auto}
+.sheet .row{display:flex;gap:10px;margin-top:14px}
+.sheet .row button{background:var(--wood);color:#f8ecd2;border:0;padding:9px 18px;font-size:13px;letter-spacing:.1em}
+.sheet .row button.ghost{background:none;color:var(--ink);border:1px solid #6b4a2a}
+@media (max-width:640px){.sheet{grid-template-columns:1fr}.sheet .pic{max-width:240px}}
+</style>
+</head>
+<body>
+
+<!-- 입구 -->
+<section id="entrance">
+  <div class="hero" id="hero">
+    <div class="dust" aria-hidden="true"></div>
+    <div class="hero-text">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1 6-.8 9 1 3-1.800 6-2 9-1V19c-3-1-6-.8-9 1-3-1.800-6-2-9-1z M12 6.500V20"/></svg>
+      <h1 id="siteTitle">MY LIBRARY</h1>
+      <button id="open">OPEN THE BOOK</button>
+    </div>
+  </div>
+</section>
+
+<!-- 책장 -->
+<section id="shelf" aria-label="라이브러리">
+  <header class="bar">
+    <button id="back">‹ 입구로</button>
+    <h2 id="barTitle">MY LIBRARY</h2>
+    <span id="count"></span>
+  </header>
+  <div class="stage" id="stage">
+    <button class="arrow l" id="prev" aria-label="이전">‹</button>
+    <button class="arrow r" id="next" aria-label="다음">›</button>
+  </div>
+  <footer class="foot">
+    <div class="name" id="curName"></div>
+    <div class="meta"><span id="curIdx"></span><span>드래그 · 스크롤 · 클릭</span></div>
+    <button id="view">책 펼치기</button>
+  </footer>
+</section>
+
+<!-- 상세 -->
+<div id="detail" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="pic" id="dPic"></div>
+    <div>
+      <h3 id="dName"></h3>
+      <p class="sub" id="dSub"></p>
+      <pre id="dText"></pre>
+      <div class="row"><button id="copy">프롬프트 복사</button><button class="ghost" id="close">닫기</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ 여기만 고치면 돼요 ============ */
+const SITE = {
+  title: "MY LIBRARY",
+  heroImage: "",          // 입구 일러스트 경로. 예: "images/hero.jpg" (비워두면 기본 배경)
+  kind: "CHARACTER"       // 책 표지 왼쪽 위 글자
+};
+// image: 표지 이미지 경로(비워두면 색 표지), sub: 한 줄 설명, prompt: 상세 화면에 보일 프롬프트
+const BOOKS = [
+  {name:"크림 블론드 안경 남자", sub:"짐승귀 · 금테 안경", image:"", c1:"#8b5a3c", c2:"#d9a679",
+   prompt:"1boy, solo, close-up portrait, pale cream blonde hair, messy fluffy hair, fox ears, round gold wire-frame glasses, oversized beige knit sweater, soft sunlight, pastel color palette"},
+  {name:"캐릭터 이름 2", sub:"한 줄 설명", image:"", c1:"#5c3b2a", c2:"#a97b56", prompt:"여기에 프롬프트를 적어요."},
+  {name:"캐릭터 이름 3", sub:"한 줄 설명", image:"", c1:"#4a3a2e", c2:"#8f7a5f", prompt:"여기에 프롬프트를 적어요."},
+  {name:"캐릭터 이름 4", sub:"한 줄 설명", image:"", c1:"#5a2a2a", c2:"#a8645a", prompt:"여기에 프롬프트를 적어요."},
+  {name:"캐릭터 이름 5", sub:"한 줄 설명", image:"", c1:"#32443a", c2:"#7e9a86", prompt:"여기에 프롬프트를 적어요."},
+  {name:"캐릭터 이름 6", sub:"한 줄 설명", image:"", c1:"#3a3550", c2:"#8a82ad", prompt:"여기에 프롬프트를 적어요."}
+];
+/* ========================================= */
+
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+let cur=0, open=false;
+
+document.title=SITE.title;
+$("siteTitle").textContent=SITE.title; $("barTitle").textContent=SITE.title;
+$("count").textContent=BOOKS.length+" RECORDS";
+if(SITE.heroImage) $("hero").style.setProperty("--hero-img",`url("${SITE.heroImage}")`);
+for(let i=0;i<22;i++){const d=document.createElement("i");d.style.left=Math.random()*100+"%";d.style.bottom=Math.random()*40+"%";d.style.animationDelay=(Math.random()*9)+"s";document.querySelector(".dust").appendChild(d)}
+
+const stage=$("stage");
+const els=BOOKS.map((b,i)=>{
+  const el=document.createElement("button");
+  el.className="book"; el.setAttribute("aria-label",b.name);
+  el.style.setProperty("--c1",b.c1); el.style.setProperty("--c2",b.c2);
+  const art=b.image?`<div class="art" style="background-image:url('${b.image}')"></div>`:"";
+  el.innerHTML=`<div class="cover ${b.image?"":"blank"}">${art}<span class="kind">${SITE.kind}</span><span class="no">NO. ${String(i+1).padStart(3,"0")}</span><div class="ttl">${b.name}</div></div>
+    <div class="spine"><b>✦</b><em>${b.name}</em><small>${pad(i+1)}</small></div>`;
+  el.addEventListener("click",()=>{ if(moved) return; i===cur?openDetail():go(i) });
+  stage.appendChild(el); return el;
+});
+
+function layout(){
+  const w=stage.clientWidth, h=stage.clientHeight;
+  const bw=Math.min(300,w*.62), bh=Math.min(h-110,bw*1.4), sw=Math.max(44,Math.min(58,w/16)), sh=bh*.92, gap=sw+8;
+  els.forEach((el,i)=>{
+    const d=i-cur, a=d===0;
+    el.classList.toggle("active",a);
+    el.style.width=(a?bw:sw)+"px"; el.style.height=(a?bh:sh)+"px";
+    let x=0, ry=0, rz=0;
+    if(a){x=-bw/2; ry=-14; rz=-2}
+    else if(d>0){x=bw/2+24+(d-1)*gap; ry=-8}
+    else{x=-bw/2-24-(-d)*gap+gap-sw; ry=8}
+    el.style.transform=`translateX(${x}px) rotateY(${ry}deg) rotateZ(${rz}deg) translateZ(${a?40:0}px)`;
+    el.style.opacity=Math.abs(d)>9?0:1; el.style.pointerEvents=Math.abs(d)>9?"none":"auto";
+    el.style.zIndex=100-Math.abs(d);
+  });
+  $("curName").textContent=BOOKS[cur].name;
+  $("curIdx").textContent=`${pad(cur+1)} / ${pad(BOOKS.length)}`;
+  $("prev").disabled=cur===0; $("next").disabled=cur===BOOKS.length-1;
+}
+function go(i){cur=Math.max(0,Math.min(BOOKS.length-1,i));layout()}
+$("prev").onclick=()=>go(cur-1); $("next").onclick=()=>go(cur+1);
+addEventListener("resize",layout);
+
+/* 입장/퇴장 */
+$("open").onclick=()=>{$("entrance").classList.add("gone");$("shelf").classList.add("on");layout()};
+$("back").onclick=()=>{$("shelf").classList.remove("on");$("entrance").classList.remove("gone")};
+
+/* 드래그 · 스크롤 · 키보드 */
+let sx=0,dragging=false,moved=false,wheelLock=false;
+stage.addEventListener("pointerdown",e=>{dragging=true;moved=false;sx=e.clientX});
+addEventListener("pointermove",e=>{ if(!dragging) return; const dx=e.clientX-sx;
+  if(Math.abs(dx)>70){moved=true; go(cur+(dx<0?1:-1)); sx=e.clientX} });
+addEventListener("pointerup",()=>{dragging=false;setTimeout(()=>moved=false,0)});
+stage.addEventListener("wheel",e=>{e.preventDefault(); if(wheelLock) return; wheelLock=true;
+  go(cur+((e.deltaY||e.deltaX)>0?1:-1)); setTimeout(()=>wheelLock=false,260)},{passive:false});
+addEventListener("keydown",e=>{
+  if(e.key==="Escape") return closeDetail();
+  if(!$("shelf").classList.contains("on")||open) return;
+  if(e.key==="ArrowRight") go(cur+1); if(e.key==="ArrowLeft") go(cur-1);
+  if(e.key==="Enter") openDetail();
+});
+
+/* 상세 */
+function openDetail(){
+  const b=BOOKS[cur];
+  $("dName").textContent=b.name; $("dSub").textContent=b.sub||""; $("dText").textContent=b.prompt||"";
+  const p=$("dPic"); p.style.setProperty("--c1",b.c1); p.style.setProperty("--c2",b.c2);
+  p.style.backgroundImage=b.image?`url("${b.image}")`:""; p.style.backgroundSize="cover";
+  $("detail").classList.add("on"); open=true; $("close").focus();
+}
+function closeDetail(){$("detail").classList.remove("on"); open=false}
+$("view").onclick=openDetail; $("close").onclick=closeDetail;
+$("detail").addEventListener("click",e=>{if(e.target.id==="detail") closeDetail()});
+$("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(BOOKS[cur].prompt); $("copy").textContent="복사했어요"}
+  catch{$("copy").textContent="복사하지 못했어요"}
+  setTimeout(()=>$("copy").textContent="프롬프트 복사",1400);
+};
+layout();
+</script>
+</body>
+</html>
